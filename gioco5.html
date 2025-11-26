@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>FERMA TUTTO! - Il Gioco</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- FONT MONTSERRAT CONDENSED -->
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat+Condensed:wght@300;400;700&display=swap');
+  </style>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Montserrat Condensed", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 700px;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+
+    .game-panel {
+      background: #020617;
+      border-radius: 16px;
+      padding: 12px 12px 16px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+
+    #game {
+      position: relative;
+      background: linear-gradient(to bottom, #1e293b 0, #020617 55%);
+      border-radius: 12px;
+      height: 220px;
+      overflow: hidden;
+      border: 1px solid #1f2937;
+    }
+
+    .lane {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 40px;
+      height: 6px;
+      background: #4b5563;
+      box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    }
+
+    .avatar {
+      position: absolute;
+      bottom: 52px;
+      font-size: 36px;
+      transform: translateX(-50%);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .label {
+      position: absolute;
+      bottom: 30px;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #e5e7eb;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      pointer-events: none;
+    }
+
+    .obstacle {
+      position: absolute;
+      bottom: 52px;
+      font-size: 28px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .status {
+      color: #e5e7eb;
+    }
+
+    .status strong {
+      color: #fbbf24;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #f97316;
+      color: #111827;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.05s ease, box-shadow 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #ea580c;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .small {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    .win {
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .lose {
+      color: #f97373;
+      font-weight: 600;
+    }
+
+    /* Schermata iniziale */
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      text-align: center;
+      z-index: 10;
+      box-sizing: border-box;
+    }
+
+    #start-screen-inner {
+      max-width: 320px;
+    }
+
+    #start-screen h2 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    #start-screen p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    #start-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: #f97316;
+      color: #111827;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    #start-btn:hover {
+      background: #ea580c;
+    }
+
+    @media (max-width: 480px) {
+      #game {
+        height: 240px;
+      }
+
+      .avatar {
+        font-size: 32px;
+      }
+
+      .obstacle {
+        font-size: 24px;
+      }
+
+      #start-screen h2 {
+        font-size: 1.25rem;
+      }
+
+      #start-screen p {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <h1>FERMA TUTTO!</h1>
+    <div class="subtitle">
+      Distrai Elena piazzando adorabili gattini lungo il tragitto verso il matrimonio, e impedisciLe di sposare Tommo!
+    </div>
+
+    <div class="game-panel">
+      <div id="game">
+        <div class="lane"></div>
+
+        <!-- Elena -->
+        <div id="elena" class="avatar">👰🏻‍♀️</div>
+        <div id="elena-label" class="label">ELENA</div>
+
+        <!-- Tommo -->
+        <div id="tommo" class="avatar">🧔🏻</div>
+        <div id="tommo-label" class="label">TOMMO</div>
+
+        <!-- Start screen -->
+        <div id="start-screen">
+          <div id="start-screen-inner">
+            <h2>FERMA TUTTO!</h2>
+            <p>
+              Impedisci a Elena di raggiungere Tommo!<br />
+              Tocca o clicca la pista per piazzare adorabili gattini 😽 come ostacoli.<br />
+            </p>
+            <button id="start-btn" type="button">GIOCA</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="hud">
+        <div class="status" id="status">Premi "GIOCA" per iniziare 😽</div>
+        <button class="btn" id="restart" type="button">Ricomincia</button>
+      </div>
+
+      <div class="small">
+        PC: clic sul percorso • Mobile: tocca la pista
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const elena = document.getElementById("elena");
+    const elenaLabel = document.getElementById("elena-label");
+    const tommo = document.getElementById("tommo");
+    const tommoLabel = document.getElementById("tommo-label");
+    const statusEl = document.getElementById("status");
+    const restartBtn = document.getElementById("restart");
+
+    const startScreen = document.getElementById("start-screen");
+    const startBtn = document.getElementById("start-btn");
+
+    const GAME_PADDING = 20;
+    let elenaX;
+    let tommoX;
+    let speed;
+    let obstacles = [];
+    let running = false;
+    let loopId = null;
+
+    function layoutCharacters() {
+      const rect = game.getBoundingClientRect();
+      const width = rect.width;
+
+      elenaX = GAME_PADDING;
+      tommoX = width - GAME_PADDING;
+
+      elena.style.left = elenaX + "px";
+      elenaLabel.style.left = elenaX + "px";
+
+      tommo.style.left = tommoX + "px";
+      tommoLabel.style.left = tommoX + "px";
+    }
+
+    function resetGame() {
+      speed = 2.3;
+      obstacles.forEach(o => o.el.remove());
+      obstacles = [];
+
+      layoutCharacters();
+      statusEl.textContent = "Clicca sulla pista per piazzare un gattino 😽";
+
+      running = true;
+
+      if (loopId) cancelAnimationFrame(loopId);
+      loopId = requestAnimationFrame(loop);
+    }
+
+    function placeObstacle(clientX) {
+      if (!running) return;
+
+      const rect = game.getBoundingClientRect();
+      const x = clientX - rect.left;
+
+      if (x < elenaX + 40 || x > tommoX - 40) return;
+
+      const span = document.createElement("span");
+      span.className = "obstacle";
+      span.textContent = "😽";
+      span.style.left = x + "px";
+      game.appendChild(span);
+
+      obstacles.push({ x, el: span });
+    }
+
+    function loop() {
+      if (!running) return;
+
+      elenaX += speed;
+
+      elena.style.left = elenaX + "px";
+      elenaLabel.style.left = elenaX + "px";
+
+      for (const obs of obstacles) {
+        if (Math.abs(elenaX - obs.x) < 24) {
+          running = false;
+          statusEl.innerHTML = '<span class="win">Amic*, non basterà così poco! Ci vediamo il 26 aprile 💍</span>';
+          return;
+        }
+      }
+
+      if (elenaX >= tommoX - 24) {
+        running = false;
+        statusEl.innerHTML = '<span class="lose">Ops... Elena ha sposato Tommo lo stesso 💍</span>';
+        return;
+      }
+
+      loopId = requestAnimationFrame(loop);
+    }
+
+    // PREVENZIONE GATTINO FANTASMA SU TOUCH
+    let startScreenVisible = true;
+
+    function startGame(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      startScreenVisible = false;
+      startScreen.style.display = "none";
+      resetGame();
+    }
+
+    startBtn.addEventListener("click", startGame);
+    startBtn.addEventListener("touchstart", startGame);
+
+    game.addEventListener("click", (e) => {
+      if (startScreenVisible) return;
+      placeObstacle(e.clientX);
+    });
+
+    game.addEventListener("touchstart", (e) => {
+      if (startScreenVisible) return;
+      const t = e.touches[0];
+      placeObstacle(t.clientX);
+    });
+
+    restartBtn.addEventListener("click", resetGame);
+
+    window.addEventListener("resize", layoutCharacters);
+    window.addEventListener("load", layoutCharacters);
+  </script>
+</body>
+</html>
